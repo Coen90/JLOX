@@ -3,7 +3,7 @@ package org.example.lox;
 import java.util.ArrayList;
 import java.util.List;
 
-import static org.example.lox.TokenType.EOF;
+import static org.example.lox.TokenType.*;
 
 public class Scanner {
     private final String source;
@@ -17,7 +17,7 @@ public class Scanner {
     }
 
     List<Token> scanTokens() {
-        while(!isAtEnd()) {
+        while (!isAtEnd()) {
             start = current;
             scanToken();
         }
@@ -97,15 +97,34 @@ public class Scanner {
                 break;
 
             default:
-                if (isDigit(c)) {
-                    number();
-                } else if (isAlpha(c)) {
-                    identifier();
-                } else {
-                    Lox.error(line, "Unexpected character.");
-                }
+                Lox.error(line, "Unexpected character.");
                 break;
         }
+    }
+
+    private void string() {
+        while (peek() != '"' && !isAtEnd()) {
+            line++;
+        }
+        advance();
+    }
+
+    private char peek() {
+        if (isAtEnd()) {
+            return '\0';
+        }
+        return source.charAt(current);
+    }
+
+    private boolean match(char expected) {
+        if (isAtEnd()) {
+            return false;
+        }
+        if (source.charAt(current) != expected) {
+            return false;
+        }
+        current++;
+        return true;
     }
 
     private char advance() {
